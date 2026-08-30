@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>더힐 피부과 시술 추천 순위 Top 20 - 리포트 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hill: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e8',
+                            200: '#eee2cd',
+                            300: '#e1cca8',
+                            400: '#cdaa74',
+                            500: '#be8e4f',
+                            600: '#a3713f',
+                            700: '#835535',
+                            800: '#6d4531',
+                            900: '#5a3a2b',
+                        },
+                        stone: {
+                            850: '#211f1d'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 320px;
+            max-height: 380px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cdaa74;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #be8e4f;
+        }
+    </style>
+</head>
+<body class="bg-[#faf8f5] text-stone-800 font-sans antialiased selection:bg-hill-200 selection:text-hill-900 pb-20">
+
+    <!-- Chosen Palette: Warm Luxe Amber & Warm Stone (#faf8f5 base background, #be8e4f accent gold, #211f1d deep stone text) -->
+
+    <!-- Application Structure Plan:
+        1. Top Bar & Navigation: Quick access to search, quiz, and comparison drawer.
+        2. PDF Executive Summary Header: Reflecting exact PDF metadata (Top 20 items, max frequency 7, strategic products, target patient types including international clients).
+        3. Visual Analytics Dashboard:
+           - Chart 1: Treatment Frequency Bar Chart (1위 ~ 20위 빈도수 시각화)
+           - Chart 2: Category Distribution Doughnut Chart (리프팅, 스킨부스터, 색소/톤업, 윤곽/쁘띠, 케어)
+        4. Interactive Search & Multi-Filter Toolbar: Keyword search, category tabs, strategic tag filters.
+        5. Detailed Procedure Grid Cards: Displaying exact PDF recommendation reasons, target concerns, frequency rank, and comparative tags.
+        6. Smart Patient Match Quiz ("고객 맞춤 시술 제안기"): Step-by-step diagnostic recommendation based on patient pain tolerance, budget/downtime, and skin concern.
+        7. Summary Data Matrix Table: High-density comparison view for fast browsing.
+        8. Side-by-Side Comparison Drawer & Detail Modal Popup.
+    -->
+
+    <!-- Visualization & Content Choices:
+        - Bar Chart (Chart.js): Visualizing recommendation/mention frequency (7 down to 1).
+        - Doughnut Chart (Chart.js): Treatment distribution across medical categories.
+        - Dynamic Card Filters: JS filtering for real-time search without page reload.
+        - NO SVG or Mermaid JS used. Visuals rely on Canvas and styled Tailwind elements.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-hill-600 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wider">THE HILL</span>
+                <h1 class="text-base sm:text-lg font-bold text-stone-900 tracking-tight">더힐 피부과 시술 추천 순위 <span class="text-hill-600">Top 20</span> 대시보드</h1>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3 text-xs sm:text-sm">
+                <button onclick="scrollToSection('quiz-section')" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-hill-100 text-hill-800 hover:bg-hill-200 transition">
+                    ✦ 맞춤 시술 매칭
+                </button>
+                <button onclick="openCompareModal()" id="compare-btn-badge" class="relative px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 transition">
+                    비교함 <span id="compare-count" class="ml-1 bg-hill-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+
+        <!-- Executive Summary Banner -->
+        <section class="mb-10 bg-gradient-to-br from-white via-hill-50 to-stone-100 rounded-2xl p-6 sm:p-8 border border-hill-200 shadow-xs">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center space-x-2 bg-hill-100 border border-hill-300 text-hill-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                    <span>📄 리포트 공식 데이터 기반 (반복 추천·등장 빈도 분석)</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight mb-3">
+                    더힐 피부과 추천 시술 Top 20 종합 가이드
+                </h2>
+                <p class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-6">
+                    본 대시보드는 더힐 피부과의 시술 상담 및 추천 데이터에서 도출된 <b>상위 20개 인기 시술</b>의 등장 빈도와 정밀 추천 사유를 통합 분석한 스마트 리포트입니다. 고객의 통증 민감도, 볼패임 우려, 일상 복귀 속도, 외국인 고객 선호도 등 세부 조건에 맞춘 최적의 상담 및 시술을 탐색해보세요.
+                </p>
+
+                <!-- Key KPI Highlights -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-2xs">
+                        <span class="block text-[11px] font-medium text-stone-500">최다 추천 1위 그룹</span>
+                        <span class="text-base font-bold text-hill-600 mt-0.5 block">울쎄라 / 리쥬란 / 리투오</span>
+                        <span class="text-[10px] text-stone-400">빈도수 각 7회</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-2xs">
+                        <span class="block text-[11px] font-medium text-stone-500">전략 마케팅 추천 상품</span>
+                        <span class="text-base font-bold text-stone-900 mt-0.5 block">BBL HERO / 소프웨이브</span>
+                        <span class="text-[10px] text-stone-400">캠페인화 용이</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-2xs">
+                        <span class="block text-[11px] font-medium text-stone-500">외국인 인지도 대표</span>
+                        <span class="text-base font-bold text-stone-900 mt-0.5 block truncate">울쎄라 · 리쥬란 · 필러</span>
+                        <span class="text-[10px] text-stone-400">글로벌 선호도 높은 시술</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-2xs">
+                        <span class="block text-[11px] font-medium text-stone-500">통증 부담 낮은 리프팅 대안</span>
+                        <span class="text-base font-bold text-stone-900 mt-0.5 block truncate">온다 · 올리지오 · 올타이트</span>
+                        <span class="text-[10px] text-stone-400">즉각 타이트닝 선호</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Visual Dashboard -->
+        <section class="mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-xl font-bold text-stone-900">📊 추천 데이터 통계 시각화</h3>
+                    <p class="text-xs text-stone-500 mt-1">시술별 등장 빈도(추천 지수)와 카테고리별 비중을 비교 분석합니다.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Bar Chart: Frequency -->
+                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs lg:col-span-2">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs sm:text-sm font-bold text-stone-800 flex items-center">
+                            <span class="w-2.5 h-2.5 rounded-full bg-hill-500 mr-2"></span> Top 20 시술 추천/등장 빈도 분석
+                        </h4>
+                        <span class="text-[11px] text-stone-400">기준: 비주얼 통계 데이터</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartFrequency"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: Categories -->
+                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs sm:text-sm font-bold text-stone-800 flex items-center">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2"></span> 시술 주요 영역 점유 비중
+                        </h4>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCategories"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Explorer & Filter Toolbar -->
+        <section id="explorer-section" class="mb-14">
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-900">🔍 Top 20 시술 탐색 및 추천 사유</h3>
+                        <p class="text-xs text-stone-500 mt-0.5">시술명을 검색하거나 키워드/카테고리 필터로 원하는 시술을 탐색해보세요.</p>
+                    </div>
+                    <!-- Search Input -->
+                    <div class="relative w-full md:w-80">
+                        <input type="text" id="searchInput" placeholder="시술명 또는 고민 검색 (예: 볼패임, 통증, 기미)" 
+                               class="w-full pl-9 pr-4 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-hill-500 focus:bg-white transition">
+                        <span class="absolute left-3 top-2.5 text-stone-400 text-xs">🔍</span>
+                    </div>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-100">
+                    <div class="flex flex-wrap gap-1.5" id="categoryTabs">
+                        <button onclick="setCategory('ALL')" class="cat-btn active bg-stone-900 text-white text-xs px-3.5 py-1.5 rounded-lg font-medium transition">전체 (20)</button>
+                        <button onclick="setCategory('리프팅/탄력')" class="cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition">리프팅/탄력</button>
+                        <button onclick="setCategory('스킨부스터/재생')" class="cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition">스킨부스터/재생</button>
+                        <button onclick="setCategory('색소/모공/흉터')" class="cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition">색소/모공/흉터</button>
+                        <button onclick="setCategory('윤곽/쁘띠')" class="cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition">윤곽/쁘띠</button>
+                        <button onclick="setCategory('기본/케어')" class="cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition">기본케어</button>
+                    </div>
+
+                    <!-- Dropdowns -->
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <select id="tagFilter" onchange="applyFilters()" class="text-xs bg-stone-50 border border-stone-300 text-stone-700 py-1.5 px-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-hill-500">
+                            <option value="ALL">특별 고객 태그 전체</option>
+                            <option value="FOREIGN">외국인 고객 추천</option>
+                            <option value="LOW_PAIN">통증/부담 적음</option>
+                            <option value="STRATEGY">마케팅 전략 상품</option>
+                            <option value="QUICK">일정 전 빠른 효과</option>
+                        </select>
+                        <select id="sortFilter" onchange="applyFilters()" class="text-xs bg-stone-50 border border-stone-300 text-stone-700 py-1.5 px-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-hill-500">
+                            <option value="RANK">추천 순위순 (1위~20위)</option>
+                            <option value="FREQ_DESC">등장 빈도 높은순</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treatment Grid -->
+            <div id="treatmentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically Inserted -->
+            </div>
+
+            <!-- Empty Results -->
+            <div id="noResults" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-stone-300">
+                <span class="text-4xl block mb-2">🔍</span>
+                <p class="text-stone-700 font-bold text-base">검색 조건에 맞는 시술 데이터가 없습니다.</p>
+                <p class="text-stone-400 text-xs mt-1">검색어를 지우거나 필터를 초기화해 보세요.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-1.5 bg-hill-600 text-white text-xs font-semibold rounded-lg hover:bg-hill-700 transition">필터 초기화</button>
+            </div>
+        </section>
+
+        <!-- Smart Patient Diagnostic Quiz Section -->
+        <section id="quiz-section" class="mb-14 bg-gradient-to-br from-stone-900 via-stone-850 to-hill-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+                <span class="inline-block bg-hill-500/30 text-hill-300 border border-hill-400/30 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                    ✨ SMART CONSULTING TOOL
+                </span>
+                <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">고객 상태별 맞춤 시술 제안기</h3>
+                <p class="text-stone-300 text-xs sm:text-sm mb-8 leading-relaxed">
+                    고객의 주 고민과 통증 민감도, 일정 상황을 체크하시면 더힐 피부과 리포트 데이터에 맞춰 최적의 매칭 시술 3가지를 도출합니다.
+                </p>
+
+                <div class="space-y-6 bg-stone-800/60 p-5 sm:p-6 rounded-2xl border border-stone-700/60 backdrop-blur-sm">
+                    <!-- Step 1: Skin Concern -->
+                    <div>
+                        <label class="block text-xs font-bold text-hill-300 uppercase tracking-wider mb-2">1. 주 피부 고민 또는 희망 개선 사항</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <button type="button" onclick="selectQuizOption('concern', '리프팅', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">처짐 / 턱선 / 지방감소</button>
+                            <button type="button" onclick="selectQuizOption('concern', '스킨부스터', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">피부결 / 속건조 / 재생</button>
+                            <button type="button" onclick="selectQuizOption('concern', '색소/톤업', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">기미 / 잡티 / 안색 / 홍조</button>
+                            <button type="button" onclick="selectQuizOption('concern', '모공/흉터', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">모공 / 여드름 흉터</button>
+                            <button type="button" onclick="selectQuizOption('concern', '볼륨', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">꺼짐 / 자연스러운 볼륨</button>
+                            <button type="button" onclick="selectQuizOption('concern', '주름/쁘띠', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-left hover:border-hill-400 transition">표정주름 / 보톡스</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Patient Condition/Preference -->
+                    <div>
+                        <label class="block text-xs font-bold text-hill-300 uppercase tracking-wider mb-2">2. 고객의 특이사항 또는 선호도</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" onclick="selectQuizOption('pref', 'LOW_PAIN', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-center hover:border-hill-400 transition">통증/볼패임 걱정 많음</button>
+                            <button type="button" onclick="selectQuizOption('pref', 'QUICK', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-center hover:border-hill-400 transition">중요 일정 전 빠른 효과 희망</button>
+                            <button type="button" onclick="selectQuizOption('pref', 'FOREIGN', this)" class="quiz-btn border border-stone-600 rounded-xl p-2.5 text-xs text-center hover:border-hill-400 transition">외국인 고객 / 인지도 중요</button>
+                        </div>
+                    </div>
+
+                    <button onclick="calculateQuizResult()" class="w-full py-3.5 bg-gradient-to-r from-hill-500 to-hill-600 text-white font-bold text-xs sm:text-sm rounded-xl hover:from-hill-600 hover:to-hill-700 transition shadow-lg mt-2">
+                        🎯 최적의 매칭 시술 3선 확인하기
+                    </button>
+                </div>
+
+                <!-- Quiz Results Display Area -->
+                <div id="quizResult" class="hidden mt-6 p-5 bg-stone-800 rounded-2xl border border-hill-500/50">
+                    <h4 class="text-sm sm:text-base font-bold text-hill-300 flex items-center mb-3">
+                        <span class="text-xl mr-2">💡</span> 추천된 상담 라인업
+                    </h4>
+                    <div id="quizRecommendations" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Matrix Table Section -->
+        <section class="mb-14">
+            <div class="mb-5">
+                <h3 class="text-xl font-bold text-stone-900">📑 Top 20 시술 한눈에 비교 요약표</h3>
+                <p class="text-xs text-stone-500 mt-1">순위, 추천 빈도, 카테고리, 핵심 추천 사유 및 타겟 요약입니다.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-stone-700">
+                        <thead class="bg-stone-100 text-stone-800 uppercase font-bold border-b border-stone-200">
+                            <tr>
+                                <th class="py-3 px-4">순위</th>
+                                <th class="py-3 px-4">시술명</th>
+                                <th class="py-3 px-4 text-center">등장 빈도</th>
+                                <th class="py-3 px-4">카테고리</th>
+                                <th class="py-3 px-4">핵심 추천 사유 및 고객 니즈</th>
+                                <th class="py-3 px-4 text-center">상세</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody" class="divide-y divide-stone-100">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Side-by-Side Comparison Drawer -->
+    <div id="compareDrawer" class="fixed bottom-0 inset-x-0 bg-stone-900 text-white z-50 transform translate-y-full transition-transform duration-300 shadow-2xl border-t border-hill-500/40">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-hill-400 font-bold text-sm">⚖️ 시술 비교 보드</span>
+                    <span class="text-xs text-stone-400">(최대 3개 선택 가능)</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="clearComparison()" class="text-xs text-stone-400 hover:text-white underline">전체 비우기</button>
+                    <button onclick="closeCompareDrawer()" class="text-stone-400 hover:text-white text-lg font-bold">&times;</button>
+                </div>
+            </div>
+
+            <div id="compareCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 p-6 sm:p-8 relative">
+            <button onclick="closeDetailModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-800 text-2xl font-bold w-8 h-8 rounded-full flex items-center justify-center bg-stone-100">&times;</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-stone-400 text-xs py-10 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-bold text-stone-200 text-sm mb-2">THE HILL CLINIC — 리포트 대시보드</p>
+            <p class="mb-3 text-stone-400">출처: 더힐 피부과 시술 추천 순위 1-20 (비주얼 통계 데이터)</p>
+            <p class="text-stone-600">© 2026 THE HILL. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data Logic -->
+    <script>
+        // Exact Data Source Array based on the PDF Document (1위~20위)
+        const treatmentsData = [
+            {
+                rank: 1,
+                id: 'ulthera',
+                name: '울쎄라',
+                freq: 7,
+                category: '리프팅/탄력',
+                isForeign: true,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['볼처짐', '턱선 라인', '얼굴 지방 감소'],
+                reason: '대표 리프팅 시술로 고객 인지도가 매우 높고 상담 및 시술 문의가 꾸준함. 처짐, 턱선 라인, 얼굴 지방 감소 니즈와 직결되며 외국인 고객도 효과 지속이 긴 초음파 리프팅을 선호함. 다만 통증 문의가 많아 통증 관리와 기대 효과 설명이 상담 전환의 핵심임.',
+                consultTip: '통증에 대한 사전 케어 안내와 1회 시술 시 길게 유지되는 정밀 리프팅 장점을 구체적으로 강조하세요.'
+            },
+            {
+                rank: 2,
+                id: 'rejuran',
+                name: '리쥬란',
+                freq: 7,
+                category: '스킨부스터/재생',
+                isForeign: true,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['피부결', '피부 탄력', '피부 재생', '물광 개선'],
+                reason: '피부결, 탄력, 재생, 물광 개선 목적의 꾸준한 수요가 있음. 건조하고 예민한 피부 고객에게 추천하기 좋고, 한국 대표 물광주사로 인식되어 외국인 고객 문의도 많음. 최근 다른 스킨부스터와 비교 상담이 필요하지만 기본 수요는 안정적임.',
+                consultTip: '피부 장벽 세포 자가 재생 효과를 설명하고 건조감/속건조 개선 니즈에 적극 제안하세요.'
+            },
+            {
+                rank: 3,
+                id: 'retuo',
+                name: '리투오',
+                freq: 7,
+                category: '스킨부스터/재생',
+                isForeign: true,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: false,
+                target: ['탄력', '리프팅', '콜라겐 재생'],
+                reason: '최근 고객 문의가 증가한 시술로 통증과 다운타임 부담이 비교적 낮고 탄력, 리프팅, 콜라겐 재생 니즈를 함께 설명하기 좋음. 울쎄라와 써마지의 효과를 부담 낮게 기대하는 고객, 외국인 고객에게도 관심도가 높음.',
+                consultTip: '울쎄라/써마지의 강한 자극이 부담스러운 고객에게 통증·다운타임 부담 적은 콜라겐 리프팅 대안으로 소통하세요.'
+            },
+            {
+                rank: 4,
+                id: 'botox',
+                name: '보톡스 / 스킨보톡스',
+                freq: 6,
+                category: '윤곽/쁘띠',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['주름 개선', '침샘', '다한증', '피부결', '모공'],
+                reason: '가장 보편적이고 가격 부담이 낮아 진입장벽이 낮음. 주름 개선뿐 아니라 침샘, 다한증, 피부결, 모공 관리 등 적용 범위가 넓고 가격 대비 효과 체감이 쉬워 상담 전환 가능성이 큼.',
+                consultTip: '부위별 타겟팅이 용이하므로 다른 메인 레이저 시술에 병행 상품으로 제안하기에 가장 효과적입니다.'
+            },
+            {
+                rank: 5,
+                id: 'thermage',
+                name: '써마지',
+                freq: 5,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['얇은 피부', '볼패임 걱정', '탄력 저하', '잔주름'],
+                reason: '프리미엄 고주파 리프팅으로 인지도가 높고 울쎄라와 비교 문의가 많음. 피부가 얇거나 볼패임을 걱정하는 고객, 탄력 저하와 잔주름 개선을 원하는 고객에게 추천하기 좋음. 가격대는 높지만 시술 간격과 안정성을 강점으로 설명 가능함.',
+                consultTip: '지방 감소 없이 피부 밀도를 채워주므로 볼패임이 걱정되는 얇은 피부 타입에 적합함을 안내하세요.'
+            },
+            {
+                rank: 6,
+                id: 'onda',
+                name: '온다 (Onda)',
+                freq: 5,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['즉각 타이트닝', '얼굴/바디 지방', '빠른 효과'],
+                reason: '통증 부담이 적고 즉각적인 타이트닝과 리프팅 효과를 기대할 수 있어 일정 전 빠른 변화를 원하는 고객에게 적합함. 얼굴 및 바디 지방 관리 문의와도 연결되며, 부담 낮은 리프팅 대안으로 제안하기 좋음.',
+                consultTip: '중요한 촬영이나 행사 직전, 통증 없이 빠른 안면 윤곽 타이트닝을 원하는 고객에게 제안하세요.'
+            },
+            {
+                rank: 7,
+                id: 'potenza',
+                name: '포텐자',
+                freq: 5,
+                category: '색소/모공/흉터',
+                isForeign: true,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['모공', '여드름 흉터', '피부결', '탄력'],
+                reason: '모공, 여드름 흉터, 피부결 개선 문의와 직접 연결되는 RF 니들 시술임. 다운타임이 비교적 짧고 탄력, 모공, 흉터를 함께 설명할 수 있어 한국인과 외국인 고객 모두에게 추천 가능성이 높음.',
+                consultTip: '스킨부스터 팁 병행 시 유효 성분 침투를 배가시킬 수 있음을 강조하세요.'
+            },
+            {
+                rank: 8,
+                id: 'filler',
+                name: '필러 / MD CODE',
+                freq: 4,
+                category: '윤곽/쁘띠',
+                isForeign: true,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['볼륨 개선', '얼굴 라인', '이마/입술 볼륨'],
+                reason: '자연스러운 볼륨, 얼굴 라인 개선, 포인트 리프팅 니즈가 있는 고객에게 적합함. 중국보다 가격 경쟁력이 있다는 언급이 있어 외국인 고객 상담 포인트가 있으며, 이마와 입술 등 즉각적인 볼륨 효과를 원하는 고객에게 설명하기 좋음.',
+                consultTip: '외국인 고객 시술 문의 시 국산/수입 필러의 가격 경쟁력과 정밀 시술 디자인 매리트를 소통하세요.'
+            },
+            {
+                rank: 9,
+                id: 'bbl',
+                name: 'BBL HERO',
+                freq: 3,
+                category: '색소/모공/흉터',
+                isForeign: false,
+                isStrategy: true,
+                isLowPain: true,
+                isQuick: true,
+                target: ['색소', '홍조', '피부톤', '잡티', '미백'],
+                reason: '색소, 홍조, 피부톤, 잡티 개선을 한 번에 원하는 고객에게 추천하기 좋음. 미백, 톤업, 전반적인 안색 개선 문의와 연결되며 마케팅 전략 상품으로도 표시되어 캠페인화하기 좋음.',
+                consultTip: '마케팅 전략 상품으로 톤업 및 안색 정돈 패키지 구성 시 프로모션 설득력이 뛰어납니다.'
+            },
+            {
+                rank: 10,
+                id: 'sofwave',
+                name: '소프웨이브',
+                freq: 3,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: true,
+                isLowPain: true,
+                isQuick: true,
+                target: ['얇은 피부', '볼패임 걱정', '울쎄라 통증 부담'],
+                reason: '울쎄라 통증이 부담되는 고객, 피부가 얇거나 볼패임이 걱정되는 고객에게 대안으로 제안 가능함. 일정 전 빠른 리프팅 효과를 원하는 고객에게 상담 포인트가 명확하고 마케팅 전략 상품으로 표시됨.',
+                consultTip: '표피 손상 없이 진피 중간층에 고주파 열을 정밀 전달하므로 볼패임 없이 빠른 리프팅을 제안하세요.'
+            },
+            {
+                rank: 11,
+                id: 'oligio',
+                name: '올리지오',
+                freq: 2,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: false,
+                target: ['가성비 리프팅', '통증 부담 적음', '탄력 개선'],
+                reason: '통증 부담이 비교적 적은 리프팅을 원하는 고객에게 추천하기 좋음. 써마지나 울쎄라처럼 강한 리프팅 장비가 부담스러운 고객에게 대안으로 제안 가능하며 가격, 통증, 회복 부담을 낮춘 리프팅 상담에 적합함.',
+                consultTip: '써마지의 높은 비용이나 울쎄라의 통증이 부담스러운 고객에게 맞춤 가성비 고주파로 제안하세요.'
+            },
+            {
+                rank: 12,
+                id: 'titanium',
+                name: '티타늄 / 하이퍼 티타늄',
+                freq: 2,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['즉각 리프팅', '피부톤 개선', '안색 개선'],
+                reason: '즉각적인 리프팅과 피부톤 개선을 함께 원하는 고객에게 관심도가 있음. 중요한 일정 전 빠른 변화를 원하는 고객, 얼굴 라인과 안색 개선을 동시에 기대하는 고객에게 추천 가능함.',
+                consultTip: '리프팅+브라이트닝+타이트닝 3가지 효과를 동시 체감할 수 있는 올인원 일정 케어로 안내하세요.'
+            },
+            {
+                rank: 13,
+                id: 'sculptra',
+                name: '스컬트라',
+                freq: 2,
+                category: '스킨부스터/재생',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['자가 콜라겐 볼륨', '장기적인 차오름', '자연스러움'],
+                reason: '자연스러운 볼륨감과 콜라겐 생성을 원하는 고객에게 적합함. 즉각적인 필러 느낌보다 시간이 지나며 차오르는 자연스러운 변화를 선호하는 고객에게 추천하기 좋고 장기적인 볼륨 개선 상담에 활용 가능함.',
+                consultTip: '인위적인 필러보다 내 피부 스스로의 자가 콜라겐 생성을 원하는 장기적 케어 고객에게 적합합니다.'
+            },
+            {
+                rank: 14,
+                id: 'pigment',
+                name: '색소레이저',
+                freq: 2,
+                category: '색소/모공/흉터',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: false,
+                target: ['기미', '잡티', '홍조', '맑은 피부톤'],
+                reason: '기미, 잡티, 홍조, 피부톤 개선 등 색소 고민 고객에게 추천 가능함. 야외활동이 잦아 색소가 올라온 고객, 피부톤을 맑게 정돈하고 싶은 고객에게 설명하기 좋음. 효과 체감까지 시간이 걸릴 수 있어 반복 관리 안내가 필요함.',
+                consultTip: '단발성 치료보다는 회차별 토닝/색소 프로그램 패키지로 지속적 관리를 안내하는 것이 좋습니다.'
+            },
+            {
+                rank: 15,
+                id: 'alltight',
+                name: '올타이트',
+                freq: 2,
+                category: '리프팅/탄력',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['적은 통증', '즉각 타이트닝', '자연스러운 탄력'],
+                reason: '통증이 적고 즉각적인 타이트닝 효과를 기대할 수 있어 부담 낮은 리프팅을 원하는 고객에게 적합함. 강한 리프팅 시술이 부담스럽거나 자연스러운 탄력 개선을 원하는 고객에게 추천 가능함.',
+                consultTip: '시술 직후 피부 탄탄함 체감이 빨라 통증 민감층 고객에게 높은 만족도를 부여합니다.'
+            },
+            {
+                rank: 16,
+                id: 'juvelook',
+                name: '쥬베룩',
+                freq: 2,
+                category: '스킨부스터/재생',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['모공', '흉터', '피부결', '콜라겐 생성'],
+                reason: '모공, 흉터, 피부결, 콜라겐 개선 니즈가 있는 고객에게 추천하기 좋음. 리쥬란과 함께 스킨부스터 비교 상담이 가능하며 피부 꺼짐, 탄력, 결 개선까지 연결해 설명할 수 있음.',
+                consultTip: '리쥬란과 비교 시 패인 흉터나 모공, 미세 볼륨 채움 면에서 장점이 있음을 비교 제안하세요.'
+            },
+            {
+                rank: 17,
+                id: 'scar',
+                name: '흉터패키지',
+                freq: 1,
+                category: '색소/모공/흉터',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['여드름 흉터', '복합 치료', '문제 해결'],
+                reason: '여드름 흉터에 대한 고객 니즈가 명확하고 복합치료 상담으로 연결하기 좋음. 단일 시술보다 패키지 구성이 설득력 있으며 포텐자, 쥬베룩, CO2 등과 함께 문제 해결형 상담으로 확장 가능함.',
+                consultTip: '단일 장비보다 포텐자+쥬베룩+CO2 복합 스케줄링으로 흉터 재건 시너지를 강조하세요.'
+            },
+            {
+                rank: 18,
+                id: 'ldm',
+                name: 'LDM 물방울리프팅관리',
+                freq: 1,
+                category: '기본/케어',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['붉은기 완화', '트러블 진정', '수분 충전', '예민 피부'],
+                reason: '붉은기 완화, 트러블 진정, 즉각적인 수분 충전 효과가 있어 예민 피부 고객에게 추천하기 좋음. 자극이 적어 레이저 후 재생관리 코스로도 활용 가능하며 부담 없는 관리형 상품으로 재방문 유도에 적합함.',
+                consultTip: '모든 레이저 시술 후 마무리 수분 진정 케어로 묶어 재방문율을 끌어올리는 필수 코스로 제안하세요.'
+            },
+            {
+                rank: 19,
+                id: 'co2',
+                name: 'CO2',
+                freq: 1,
+                category: '색소/모공/흉터',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: true,
+                isQuick: true,
+                target: ['작은 점', '쥐젖', '잡티 제거'],
+                reason: '얼굴의 작은 점, 쥐젖, 잡티 등을 정리해 깔끔한 인상을 만들고 싶은 고객에게 추천 가능함. 고객이 문제를 명확히 인식하는 시술이라 상담 전환이 쉽고 색소, 피부결 관리와 연계하기 좋음.',
+                consultTip: '눈에 띄는 실체적 피부 잡티 제거로 신뢰도를 높인 후 메인 스킨케어 프로그램으로 확장하세요.'
+            },
+            {
+                rank: 20,
+                id: 'gowoori',
+                name: '고우리 (Gouri)',
+                freq: 1,
+                category: '스킨부스터/재생',
+                isForeign: false,
+                isStrategy: false,
+                isLowPain: false,
+                isQuick: false,
+                target: ['피부 꺼짐', '잔주름', '전반적 피부 개선'],
+                reason: '콜라겐, 스킨부스터 계열로 피부 꺼짐, 잔주름, 피부결, 전반적인 피부 개선을 원하는 고객에게 추천 가능함. 최근 관심이 올라가는 상품으로 리쥬란, 쥬베룩과 비교 상담하기 좋음.',
+                consultTip: '액상 PCL 제재로서 얼굴 전반에 퍼지는 자연스러운 안면 콜라겐 재생 매리트를 소통하세요.'
+            }
+        ];
+
+        let currentCategory = 'ALL';
+        let selectedComparison = [];
+        let quizAnswers = { concern: '', pref: '' };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCharts();
+            renderTreatmentGrid(treatmentsData);
+            renderSummaryTable(treatmentsData);
+
+            document.getElementById('searchInput').addEventListener('input', () => {
+                applyFilters();
+            });
+        });
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if(el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Render Charts using Chart.js
+        function renderCharts() {
+            // Frequency Chart
+            const ctx1 = document.getElementById('chartFrequency').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: treatmentsData.map(t => `${t.rank}위 ${t.name}`),
+                    datasets: [{
+                        label: '추천/등장 빈도 수',
+                        data: treatmentsData.map(t => t.freq),
+                        backgroundColor: treatmentsData.map(t => {
+                            if (t.freq >= 6) return 'rgba(163, 113, 63, 0.9)';
+                            if (t.freq >= 3) return 'rgba(205, 170, 116, 0.8)';
+                            return 'rgba(225, 204, 168, 0.6)';
+                        }),
+                        borderColor: '#835535',
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` 등장/추천 빈도: ${context.raw}회`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 8,
+                            ticks: { stepSize: 1 },
+                            title: { display: true, text: '빈도수(회)' },
+                            grid: { color: '#f1f1f1' }
+                        },
+                        x: {
+                            ticks: { font: { size: 9 }, autoSkip: false, maxRotation: 45 }
+                        }
+                    }
+                }
+            });
+
+            // Category Doughnut Chart
+            const catCounts = {};
+            treatmentsData.forEach(t => {
+                catCounts[t.category] = (catCounts[t.category] || 0) + 1;
+            });
+
+            const ctx2 = document.getElementById('chartCategories').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(catCounts),
+                    datasets: [{
+                        data: Object.values(catCounts),
+                        backgroundColor: [
+                            '#be8e4f',
+                            '#3b82f6',
+                            '#10b981',
+                            '#8b5cf6',
+                            '#64748b'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 } } }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // Render Grid
+        function renderTreatmentGrid(data) {
+            const grid = document.getElementById('treatmentGrid');
+            const noRes = document.getElementById('noResults');
+
+            if (data.length === 0) {
+                grid.innerHTML = '';
+                noRes.classList.remove('hidden');
+                return;
+            }
+            noRes.classList.add('hidden');
+
+            grid.innerHTML = data.map(item => {
+                const isChecked = selectedComparison.includes(item.id);
+
+                let badgeTag = '';
+                if(item.isForeign) badgeTag += `<span class="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] px-2 py-0.5 rounded mr-1">🌐 외국인 선호</span>`;
+                if(item.isStrategy) badgeTag += `<span class="bg-purple-50 text-purple-700 border border-purple-200 text-[10px] px-2 py-0.5 rounded mr-1">⭐ 마케팅 전략</span>`;
+                if(item.isLowPain) badgeTag += `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] px-2 py-0.5 rounded">🌿 통증 부담 적음</span>`;
+
+                return `
+                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs hover:shadow-md transition relative flex flex-col justify-between group">
+                    <div>
+                        <!-- Header Badges -->
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black ${item.rank <= 3 ? 'bg-hill-600 text-white' : 'bg-stone-100 text-stone-700'}">
+                                ${item.rank}위
+                            </span>
+                            <span class="text-[11px] font-semibold text-hill-700 bg-hill-50 px-2.5 py-0.5 rounded-md border border-hill-200">
+                                등장 빈도: ${item.freq}회
+                            </span>
+                        </div>
+
+                        <!-- Title -->
+                        <h4 class="text-base font-bold text-stone-900 group-hover:text-hill-600 transition mb-1">
+                            ${item.name}
+                        </h4>
+                        <span class="text-[11px] font-medium text-stone-500 block mb-2">${item.category}</span>
+
+                        <!-- Feature Badges -->
+                        <div class="flex flex-wrap items-center gap-1 mb-3">
+                            ${badgeTag}
+                        </div>
+
+                        <!-- Reason Box -->
+                        <div class="bg-stone-50 rounded-xl p-3 text-xs mb-3 border border-stone-100 leading-relaxed text-stone-700">
+                            <span class="font-bold text-stone-900 block mb-1">📌 추천 사유 & 특징:</span>
+                            ${item.reason}
+                        </div>
+
+                        <!-- Target Tags -->
+                        <div class="flex flex-wrap gap-1 mb-4">
+                            ${item.target.map(t => `<span class="bg-stone-100 text-stone-600 text-[10px] px-2 py-0.5 rounded">#${t}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+                        <label class="inline-flex items-center text-xs text-stone-500 cursor-pointer hover:text-stone-800">
+                            <input type="checkbox" onchange="toggleCompare('${item.id}')" ${isChecked ? 'checked' : ''} class="rounded text-hill-600 focus:ring-hill-500 w-3.5 h-3.5 mr-1.5">
+                            비교 보드 담기
+                        </label>
+                        <button onclick="openDetailModal('${item.id}')" class="text-xs font-bold text-hill-700 hover:text-hill-900 underline flex items-center">
+                            상담 가이드 →
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Render Summary Table
+        function renderSummaryTable(data) {
+            const tbody = document.getElementById('summaryTableBody');
+            tbody.innerHTML = data.map(item => `
+                <tr class="hover:bg-stone-50 transition">
+                    <td class="py-3 px-4 font-black text-stone-900">${item.rank}위</td>
+                    <td class="py-3 px-4 font-bold text-stone-800">${item.name}</td>
+                    <td class="py-3 px-4 text-center font-bold text-hill-600">${item.freq}회</td>
+                    <td class="py-3 px-4"><span class="bg-stone-100 text-stone-700 px-2 py-0.5 rounded text-[11px]">${item.category}</span></td>
+                    <td class="py-3 px-4 text-stone-600 max-w-md text-xs leading-normal">${item.reason}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="openDetailModal('${item.id}')" class="text-xs text-hill-600 hover:underline font-bold">상세</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Filters
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if(btn.textContent.includes(cat) || (cat==='ALL' && btn.textContent.includes('전체'))) {
+                    btn.className = "cat-btn active bg-stone-900 text-white text-xs px-3.5 py-1.5 rounded-lg font-medium transition";
+                } else {
+                    btn.className = "cat-btn bg-stone-100 text-stone-600 hover:bg-stone-200 text-xs px-3.5 py-1.5 rounded-lg font-medium transition";
+                }
+            });
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const tagVal = document.getElementById('tagFilter').value;
+            const sortVal = document.getElementById('sortFilter').value;
+
+            let filtered = treatmentsData.filter(item => {
+                if (currentCategory !== 'ALL' && item.category !== currentCategory) return false;
+
+                if (query) {
+                    const matchName = item.name.toLowerCase().includes(query);
+                    const matchReason = item.reason.toLowerCase().includes(query);
+                    const matchTarget = item.target.some(t => t.toLowerCase().includes(query));
+                    if (!matchName && !matchReason && !matchTarget) return false;
+                }
+
+                if (tagVal === 'FOREIGN' && !item.isForeign) return false;
+                if (tagVal === 'STRATEGY' && !item.isStrategy) return false;
+                if (tagVal === 'LOW_PAIN' && !item.isLowPain) return false;
+                if (tagVal === 'QUICK' && !item.isQuick) return false;
+
+                return true;
+            });
+
+            if (sortVal === 'RANK') {
+                filtered.sort((a,b) => a.rank - b.rank);
+            } else if (sortVal === 'FREQ_DESC') {
+                filtered.sort((a,b) => b.freq - a.freq);
+            }
+
+            renderTreatmentGrid(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('tagFilter').value = 'ALL';
+            document.getElementById('sortFilter').value = 'RANK';
+            setCategory('ALL');
+        }
+
+        // Comparison Drawer Logic
+        function toggleCompare(id) {
+            const idx = selectedComparison.indexOf(id);
+            if (idx > -1) {
+                selectedComparison.splice(idx, 1);
+            } else {
+                if (selectedComparison.length >= 3) {
+                    alert('시술 비교는 최대 3개까지만 가능합니다.');
+                    renderTreatmentGrid(treatmentsData);
+                    return;
+                }
+                selectedComparison.push(id);
+            }
+            updateCompareUI();
+        }
+
+        function updateCompareUI() {
+            document.getElementById('compare-count').textContent = selectedComparison.length;
+
+            const drawer = document.getElementById('compareDrawer');
+            if (selectedComparison.length > 0) {
+                drawer.classList.remove('translate-y-full');
+            } else {
+                drawer.classList.add('translate-y-full');
+            }
+
+            const container = document.getElementById('compareCardsContainer');
+            container.innerHTML = selectedComparison.map(id => {
+                const item = treatmentsData.find(t => t.id === id);
+                return `
+                    <div class="bg-stone-800 p-3 rounded-xl border border-stone-700 relative text-xs">
+                        <button onclick="toggleCompare('${item.id}')" class="absolute top-2 right-2 text-stone-400 hover:text-white font-bold">&times;</button>
+                        <span class="text-hill-400 font-extrabold block text-[10px] mb-0.5">${item.rank}위 · ${item.category}</span>
+                        <p class="font-bold text-white truncate mb-1">${item.name}</p>
+                        <p class="text-[11px] text-stone-300 line-clamp-2">${item.target.join(', ')}</p>
+                    </div>
+                `;
+            }).join('');
+
+            applyFilters();
+        }
+
+        function clearComparison() {
+            selectedComparison = [];
+            updateCompareUI();
+        }
+
+        function openCompareModal() {
+            if (selectedComparison.length < 2) {
+                alert('비교를 위해 최소 2개의 시술을 체크해주세요.');
+                return;
+            }
+            const items = selectedComparison.map(id => treatmentsData.find(t => t.id === id));
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <h3 class="text-xl font-bold text-stone-900 mb-4 flex items-center">
+                    <span class="mr-2">⚖️</span> 선택 시술 맞대결 비교
+                </h3>
+                <div class="grid grid-cols-${items.length} gap-4 border-t border-stone-200 pt-4 text-xs">
+                    ${items.map(t => `
+                        <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+                            <span class="bg-hill-600 text-white font-black text-[10px] px-2 py-0.5 rounded">${t.rank}위</span>
+                            <h4 class="font-bold text-stone-900 text-sm mt-2 mb-1">${t.name}</h4>
+                            <p class="text-stone-500 mb-2">${t.category}</p>
+                            <hr class="my-2 border-stone-200">
+                            <p class="mb-2"><b>등장 빈도:</b> ${t.freq}회</p>
+                            <p class="mb-2"><b>타겟 고민:</b> ${t.target.join(', ')}</p>
+                            <p class="text-stone-700 leading-relaxed"><b>추천 사유:</b> ${t.reason}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function closeCompareDrawer() {
+            document.getElementById('compareDrawer').classList.add('translate-y-full');
+        }
+
+        // Quiz Logic
+        function selectQuizOption(key, val, btn) {
+            quizAnswers[key] = val;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.quiz-btn').forEach(b => {
+                b.classList.remove('bg-hill-600', 'text-white', 'border-hill-500');
+                b.classList.add('border-stone-600');
+            });
+            btn.classList.add('bg-hill-600', 'text-white', 'border-hill-500');
+        }
+
+        function calculateQuizResult() {
+            if(!quizAnswers.concern) {
+                alert('주요 피부 고민을 선택해주세요.');
+                return;
+            }
+
+            let scored = treatmentsData.map(t => {
+                let score = 0;
+                if (t.category.includes(quizAnswers.concern) || t.target.some(tg => tg.includes(quizAnswers.concern))) {
+                    score += 5;
+                }
+                if (quizAnswers.pref === 'LOW_PAIN' && t.isLowPain) score += 4;
+                if (quizAnswers.pref === 'QUICK' && t.isQuick) score += 4;
+                if (quizAnswers.pref === 'FOREIGN' && t.isForeign) score += 4;
+
+                score += t.freq * 0.5;
+
+                return { ...t, quizScore: score };
+            });
+
+            scored.sort((a,b) => b.quizScore - a.quizScore);
+            const top3 = scored.slice(0, 3);
+
+            const resDiv = document.getElementById('quizRecommendations');
+            resDiv.innerHTML = top3.map((item, idx) => `
+                <div class="bg-stone-900 p-4 rounded-xl border border-hill-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-hill-400">추천 ${idx+1}순위 제안 (적합도 ${(item.quizScore*12).toFixed(0)}%)</span>
+                        <h5 class="text-sm font-bold text-white mt-0.5">${item.rank}위 ${item.name} (${item.category})</h5>
+                        <p class="text-xs text-stone-300 mt-1 leading-relaxed">${item.reason}</p>
+                    </div>
+                    <button onclick="openDetailModal('${item.id}')" class="px-3.5 py-2 bg-hill-600 hover:bg-hill-700 text-white text-xs font-bold rounded-lg whitespace-nowrap self-start sm:self-center transition">
+                        상담 팁 보기
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('quizResult').classList.remove('hidden');
+        }
+
+        // Modal Logic
+        function openDetailModal(id) {
+            const item = treatmentsData.find(t => t.id === id);
+            if (!item) return;
+
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="bg-hill-600 text-white font-black text-xs px-2.5 py-0.5 rounded-full">${item.rank}위 추천 시술</span>
+                    <span class="bg-stone-100 text-stone-700 font-semibold text-xs px-2.5 py-0.5 rounded-md">${item.category}</span>
+                </div>
+                
+                <h3 class="text-2xl font-extrabold text-stone-900 mb-1">${item.name}</h3>
+                <p class="text-xs text-stone-500 font-semibold mb-4">추천/등장 빈도수: ${item.freq}회 언급</p>
+
+                <div class="space-y-4 text-xs sm:text-sm text-stone-700 mb-6">
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                        <h4 class="font-bold text-stone-900 text-sm mb-1.5">📋 더힐 리포트 추천 사유</h4>
+                        <p class="leading-relaxed text-stone-700">${item.reason}</p>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-stone-900 text-sm mb-1.5">🎯 핵심 타겟 니즈</h4>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${item.target.map(t => `<span class="bg-hill-100 text-hill-800 text-xs px-2.5 py-1 rounded-lg font-medium"># ${t}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 p-4 rounded-2xl">
+                        <h4 class="font-bold text-amber-900 text-sm mb-1">💡 상담 및 동의율 향상 팁</h4>
+                        <p class="text-amber-800 text-xs leading-relaxed">${item.consultTip}</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-3 border-t border-stone-200">
+                    <button onclick="closeDetailModal()" class="px-5 py-2 bg-stone-900 text-white font-bold text-xs rounded-xl hover:bg-stone-800 transition">닫기</button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
